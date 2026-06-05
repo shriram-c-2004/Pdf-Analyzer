@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     // 5. Initialize Gemini API and process PDF
     console.log(`Successfully downloaded PDF (${(buffer.length / 1024).toFixed(1)} KB). Sending to Gemini API...`);
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Define JSON schema for Gemini output to ensure structured output
     const analysisSchema: any = {
