@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     if (!apiKey) {
       console.error("GEMINI_API_KEY environment variable is not defined.");
       return NextResponse.json(
-        { error: "Gemini API key is not configured on the server. Please set the GEMINI_API_KEY environment variable." },
+        { error: "PDF Analysis is currently unavailable due to server configuration. Please try again later." },
         { status: 500 }
       );
     }
@@ -48,14 +48,26 @@ export async function POST(req: NextRequest) {
     } catch (fetchError: any) {
       console.error("Fetch error:", fetchError);
       return NextResponse.json(
-        { error: `Unable to connect to the provided URL. Please verify the link is accessible. (Details: ${fetchError.message || "Network Error"})` },
+        { error: "We couldn't connect to the provided URL. Please verify that the link is correct and publicly accessible." },
         { status: 400 }
       );
     }
 
     if (!response.ok) {
+      if (response.status === 403) {
+        return NextResponse.json(
+          { error: "We don't have permission to download this PDF. The host website is currently blocking automated access." },
+          { status: 400 }
+        );
+      }
+      if (response.status === 404) {
+        return NextResponse.json(
+          { error: "The PDF document could not be found at the provided URL. Please verify that the link exists." },
+          { status: 400 }
+        );
+      }
       return NextResponse.json(
-        { error: `Failed to download the PDF. Host returned status code: ${response.status} ${response.statusText}` },
+        { error: `We were unable to download the PDF document. (Host status code: ${response.status})` },
         { status: 400 }
       );
     }
@@ -158,16 +170,23 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Error in PDF analysis route:", error);
     
-    // Provide explicit error description if it's API Key related
-    if (error.message && error.message.includes("API key not valid")) {
+    const errorMsg = error.message || "";
+    if (errorMsg.includes("API key not valid") || errorMsg.includes("API_KEY_INVALID")) {
       return NextResponse.json(
-        { error: "The configured Gemini API key is invalid. Please verify your API key." },
-        { status: 401 }
+        { error: "PDF Analysis is currently unavailable due to server configuration. Please try again later." },
+        { status: 500 }
+      );
+    }
+
+    if (errorMsg.includes("503") || errorMsg.includes("Service Unavailable") || errorMsg.includes("high demand")) {
+      return NextResponse.json(
+        { error: "The AI service is currently experiencing high demand and rate limits. Please wait a moment and try again." },
+        { status: 503 }
       );
     }
 
     return NextResponse.json(
-      { error: `Server failed to analyze the PDF. (Error: ${error.message || "Unknown error"})` },
+      { error: "We encountered an unexpected issue while analyzing this document. Please try again or try another link." },
       { status: 500 }
     );
   }
