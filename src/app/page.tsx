@@ -11,7 +11,6 @@ import {
   ArrowRight, 
   ExternalLink, 
   RefreshCw,
-  Info,
   Check,
   Copy,
   Download
@@ -412,27 +411,7 @@ Source URL: ${pdfUrl || "Quick Sample Selection"}
           </section>
         )}
 
-        {/* Info Notice when empty */}
-        {!loading && !result && !error && (
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            background: "rgba(255, 255, 255, 0.01)",
-            border: "1px solid rgba(255, 255, 255, 0.03)",
-            padding: "1.25rem 1.75rem",
-            borderRadius: "1.25rem",
-            color: "var(--text-secondary)",
-            fontSize: "0.9rem",
-            lineHeight: "1.6",
-            animation: "fadeIn 1.2s ease-out 0.3s both"
-          }}>
-            <Info size={20} style={{ color: "var(--color-cyan)", flexShrink: 0 }} />
-            <span>
-              <strong>Note:</strong> PDF parsing is handled completely server-side. The system fetches and streams the document safely, processes it with Gemini 2.5 Flash, and returns structured data. For optimal results, ensure the PDF URL is public and not protected by firewalls.
-            </span>
-          </div>
-        )}
+
 
         {/* Footer */}
         <footer className="app-footer">
